@@ -1,0 +1,33 @@
+{
+  "name": "zakat-fitra-khums",
+  "version": "1.0.0",
+  "description": "Tiny, dependency-free Zakat, Fitra (Zakat al-Fitr), Fidya, Kaffara and Khums calculations for JavaScript, with Hanafi, Ja'fari and other schools.",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    }
+  },
+  "files": ["src"],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": ["zakat", "zakat-calculator", "fitra", "fitrana", "zakat-al-fitr", "fidya", "kaffara", "khums", "islamic", "muslim", "ramadan", "nisab", "hanafi", "jafari", "shia"],
+  "homepage": "https://toolzario.com/zakat-calculator/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/toolzario/zakat-fitra-khums.git"
+  },
+  "bugs": {
+    "url": "https://github.com/toolzario/zakat-fitra-khums/issues"
+  },
+  "author": "NaveedCodes (https://toolzario.com)",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false
+}
