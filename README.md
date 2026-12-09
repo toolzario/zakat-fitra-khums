@@ -14,7 +14,8 @@ It supports the **Hanafi** and **Ja'fari** schools, plus **Shafi'i, Maliki and H
 [Zakat calculator](https://toolzario.com/zakat-calculator/) ·
 [Fitra calculator](https://toolzario.com/fitra-calculator/) ·
 [Fidya & Kaffara calculator](https://toolzario.com/fidya-kaffara-calculator/) ·
-[Khums calculator](https://toolzario.com/khums-calculator/)
+[Khums calculator](https://toolzario.com/khums-calculator/) ·
+[read the story on DEV](https://dev.to/toolzario/building-a-zakat-fitra-and-khums-calculator-library-in-plain-javascript-3p9k/)
 
 > Rulings differ between scholars. This library gives the common method of each school, not a fatwa. For your own case, check with your scholar or marja'.
 
