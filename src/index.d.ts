@@ -10,6 +10,10 @@ export interface ZakatInput {
   gold?: number; goldPrice?: number; silver?: number; silverPrice?: number;
   cash?: number; investments?: number; stock?: number; receivables?: number; debts?: number;
   unit?: 'gram' | 'tola'; nisabBasis?: 'silver' | 'gold';
+  /** Own nisab weight in grams for the nisabBasis metal, e.g. 85 or 595. */
+  nisabGrams?: number;
+  /** Own nisab in money; overrides the metal-based nisab. */
+  nisabValue?: number;
 }
 export interface ZakatResult { assets: number; debts: number; net: number; nisab: number | null; aboveNisab: boolean | null; zakat: number }
 export declare function zakat(input?: ZakatInput): ZakatResult;

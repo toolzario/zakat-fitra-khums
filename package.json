@@ -1,6 +1,6 @@
 {
   "name": "zakat-fitra-khums",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Tiny, dependency-free Zakat, Fitra (Zakat al-Fitr), Fidya, Kaffara and Khums calculations for JavaScript, with Hanafi, Ja'fari and other schools.",
   "type": "module",
   "main": "./src/index.js",

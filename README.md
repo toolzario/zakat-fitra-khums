@@ -52,7 +52,15 @@ const r = zakat({
 // { assets: 2600000, debts: 50000, net: 2550000, nisab: 157500, aboveNisab: true, zakat: 63750 }
 ```
 
-- Nisab: gold 7.5 tola (about 87.48 g), silver 52.5 tola (about 612.35 g), with 1 tola = 11.6638 g. They are exported as `NISAB` and `TOLA_GRAMS`.
+- Default nisab: gold 7.5 tola (about 87.48 g), silver 52.5 tola (about 612.35 g), with 1 tola = 11.6638 g. They are exported as `NISAB` and `TOLA_GRAMS`.
+- Many people use **85 g gold / 595 g silver** instead, and some scholars give other weights. Pass `nisabGrams` to use your own weight for the `nisabBasis` metal, or `nisabValue` to use a nisab in money (for example the figure your mosque publishes):
+
+```js
+zakat({ nisabBasis: 'gold', nisabGrams: 85, goldPrice: 21000, cash: 2000000 });
+zakat({ nisabValue: 150000, cash: 400000 }); // no metal price needed
+```
+
+- Wealth exactly at the nisab counts as reaching it: the comparison allows for floating-point error (for example `61234.95 + 0.1` is `61235.049999999996` in JavaScript).
 - Zakat is 2.5% of the net wealth if it reaches the nisab and has been held for one lunar year. The library can't check the year for you.
 - If the price of the nisab metal is missing, `nisab` and `aboveNisab` are `null`, and `zakat` is 2.5% of the net wealth without the check.
 
@@ -111,8 +119,14 @@ khums({ method: 'balance', cash: 500000, investments: 200000, receivables: 10000
 ## Notes
 
 - Every amount is a plain number in your own currency. Nothing is rounded, so format the results yourself (for example with `Intl.NumberFormat`).
-- Missing or negative amounts count as 0. Text that isn't a number throws a `TypeError`, and an unknown school, food or method throws a `RangeError`.
+- Missing or empty amounts (`undefined`, `null`, `''`) count as 0. A **negative amount throws a `RangeError`**: for money, a sign error must not quietly turn "I owe 50,000" into "no debts". Text that isn't a number throws a `TypeError`, and an unknown school, food or method throws a `RangeError`.
+- The library takes no dates. Zakat is due after one lunar year; for khums, use the figures for your own khums year (from your khums date), which the library can't work out for you.
 - Run the tests with `npm test` (uses Node's built-in test runner).
+
+## Changelog
+
+- **2.0.0**: negative amounts now throw a `RangeError` instead of counting as 0 (breaking). New `nisabGrams` and `nisabValue` options for zakat. Wealth exactly at the nisab is no longer reported as below it because of floating-point error. Thanks to the feedback on DEV.
+- **1.0.0**: first release.
 
 ## Guides
 

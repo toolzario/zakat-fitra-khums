@@ -4,7 +4,8 @@
  * Fidya and Kaffara for missed fasts, and Khums.
  *
  * All amounts are plain numbers in your own currency. Nothing is rounded:
- * format the results the way your app needs.
+ * format the results the way your app needs. Missing or empty amounts count as 0;
+ * negative amounts throw a RangeError.
  *
  * These follow common methods of the schools named below. Rulings differ between
  * scholars: always check with your own scholar or marja'.
@@ -55,12 +56,22 @@ export const KAFFARA_PEOPLE = 60;
 
 // ---------- helpers ----------
 
-/** A non-negative number, or 0 for missing, negative or invalid input. */
+/**
+ * A non-negative number. Missing or empty input is 0.
+ * A negative number throws: for money, "-50000 of debt" and "no debt" give very
+ * different answers, so a sign error must not pass silently.
+ */
 function amount(value, name) {
   if (value === undefined || value === null || value === '') return 0;
   const n = Number(value);
   if (!Number.isFinite(n)) throw new TypeError(`${name} must be a number`);
-  return Math.max(0, n);
+  if (n < 0) throw new RangeError(`${name} must not be negative (got ${n})`);
+  return n;
+}
+
+/** a >= b for money computed in floating point: equal within a tiny relative margin counts as reaching it. */
+function reaches(a, b) {
+  return a >= b - Math.abs(b) * 1e-9;
 }
 
 /** A price: a positive number, or null when not given. */
@@ -113,6 +124,10 @@ function foodAmount(foods, food, kg, kgName) {
  * @param {number} [input.debts] Debts and bills due now.
  * @param {'gram'|'tola'} [input.unit='gram']
  * @param {'silver'|'gold'} [input.nisabBasis='silver']
+ * @param {number} [input.nisabGrams] Your own nisab weight in grams for the `nisabBasis` metal,
+ *   e.g. 85 (gold) or 595 (silver). Default: 87.48 g gold / 612.35 g silver (7.5 / 52.5 tola).
+ * @param {number} [input.nisabValue] Your own nisab in money (e.g. the figure your mosque or scholar
+ *   publishes). Overrides the metal-based nisab, so no metal price is needed for the check.
  * @returns {{ assets: number, debts: number, net: number, nisab: number|null, aboveNisab: boolean|null, zakat: number }}
  *   `nisab` and `aboveNisab` are null when the price of the nisab metal is missing; `zakat`
  *   is then 2.5% of the net wealth without the nisab check.
@@ -135,11 +150,18 @@ export function zakat(input = {}) {
   const debts = amount(input.debts, 'debts');
   const net = Math.max(0, assets - debts);
 
-  const basisPrice = basis === 'gold' ? goldPrice : silverPrice;
-  if (basisPrice === null) return { assets, debts, net, nisab: null, aboveNisab: null, zakat: net * ZAKAT_RATE };
-
-  const nisab = NISAB[basis][unit === 'tola' ? 'tola' : 'grams'] * basisPrice;
-  const aboveNisab = net > 0 && net >= nisab;
+  let nisab;
+  const fixed = price(input.nisabValue, 'nisabValue');
+  if (fixed !== null) {
+    nisab = fixed;
+  } else {
+    const basisPrice = basis === 'gold' ? goldPrice : silverPrice;
+    if (basisPrice === null) return { assets, debts, net, nisab: null, aboveNisab: null, zakat: net * ZAKAT_RATE };
+    const grams = price(input.nisabGrams, 'nisabGrams') ?? NISAB[basis].grams;
+    const qty = unit === 'tola' ? grams / TOLA_GRAMS : grams;
+    nisab = qty * basisPrice;
+  }
+  const aboveNisab = net > 0 && reaches(net, nisab);
   return { assets, debts, net, nisab, aboveNisab, zakat: aboveNisab ? net * ZAKAT_RATE : 0 };
 }
 
