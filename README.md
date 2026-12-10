@@ -54,14 +54,16 @@ const r = zakat({
 ```
 
 - Default nisab: gold 7.5 tola (about 87.48 g), silver 52.5 tola (about 612.35 g), with 1 tola = 11.6638 g. They are exported as `NISAB` and `TOLA_GRAMS`.
-- Many people use **85 g gold / 595 g silver** instead, and some scholars give other weights. Pass `nisabGrams` to use your own weight for the `nisabBasis` metal, or `nisabValue` to use a nisab in money (for example the figure your mosque publishes):
+- Many people use **85 g gold / 595 g silver** instead, and some scholars give other weights. Pass `nisabValue` to use a nisab in money (for example the figure your mosque or scholar's office publishes), or `nisabGrams` to use your own weight for the `nisabBasis` metal.
+- **Prefer `nisabValue` when you have one.** A published nisab already includes the scholar's weight and that day's metal price. The grams path is only as current as the price you pass in.
 
 ```js
-zakat({ nisabBasis: 'gold', nisabGrams: 85, goldPrice: 21000, cash: 2000000 });
 zakat({ nisabValue: 150000, cash: 400000 }); // no metal price needed
+zakat({ nisabBasis: 'gold', nisabGrams: 85, goldPrice: 21000, cash: 2000000 });
 ```
 
-- Wealth exactly at the nisab counts as reaching it: the comparison allows for floating-point error (for example `61234.95 + 0.1` is `61235.049999999996` in JavaScript).
+- Wealth exactly at the nisab counts as reaching it. To absorb floating-point error (`61234.95 + 0.1` is `61235.049999999996` in JavaScript), an amount up to **0.0001 of a currency unit** below the nisab still counts (`NISAB_TOLERANCE`). That is ten times smaller than the smallest real currency unit (0.001, such as Kuwaiti fils), so an amount short by even 1 paisa or 1 fils stays below the nisab.
+
 - Zakat is 2.5% of the net wealth if it reaches the nisab and has been held for one lunar year. The library can't check the year for you.
 - If the price of the nisab metal is missing, `nisab` and `aboveNisab` are `null`, and `zakat` is 2.5% of the net wealth without the check.
 
@@ -126,6 +128,7 @@ khums({ method: 'balance', cash: 500000, investments: 200000, receivables: 10000
 
 ## Changelog
 
+- **2.0.1**: the nisab tolerance is now a stated absolute value, 0.0001 of a currency unit (`NISAB_TOLERANCE`), instead of a relative margin. README explains when to use `nisabValue`. Thanks again to the review on DEV.
 - **2.0.0**: negative amounts now throw a `RangeError` instead of counting as 0 (breaking). New `nisabGrams` and `nisabValue` options for zakat. Wealth exactly at the nisab is no longer reported as below it because of floating-point error. Thanks to the feedback on DEV.
 - **1.0.0**: first release.
 

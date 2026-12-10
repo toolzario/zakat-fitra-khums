@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { zakat, fitra, fidya, kaffara, khums, NISAB, TOLA_GRAMS } from '../src/index.js';
+import { zakat, fitra, fidya, kaffara, khums, NISAB, TOLA_GRAMS, NISAB_TOLERANCE } from '../src/index.js';
 
 const close = (a, b) => assert.ok(Math.abs(a - b) < 1e-6, `${a} ≈ ${b}`);
 
@@ -105,6 +105,14 @@ test('zakat: own nisab weight and nisab value', () => {
   assert.equal(v.nisab, 150000);
   assert.equal(v.aboveNisab, false);
   assert.equal(v.zakat, 0);
+});
+
+test('zakat: the nisab tolerance is 0.0001 of a currency unit', () => {
+  assert.equal(NISAB_TOLERANCE, 0.0001);
+  // Short by 1 fils (3-decimal currencies) or 1 paisa: still below.
+  assert.equal(zakat({ cash: 61234.999, nisabValue: 61235 }).aboveNisab, false);
+  assert.equal(zakat({ cash: 61234.99, nisabValue: 61235 }).aboveNisab, false);
+  assert.equal(zakat({ cash: 61235, nisabValue: 61235 }).aboveNisab, true);
 });
 
 test('zakat: exactly at the nisab counts as reaching it', () => {

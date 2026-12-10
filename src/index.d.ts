@@ -2,6 +2,8 @@ export declare const TOLA_GRAMS: number;
 export declare const ZAKAT_RATE: number;
 export declare const KHUMS_RATE: number;
 export declare const KAFFARA_PEOPLE: number;
+/** Amounts this far below the nisab (0.0001 of a currency unit) still count as reaching it. */
+export declare const NISAB_TOLERANCE: number;
 export declare const NISAB: Readonly<{ gold: Readonly<{ tola: number; grams: number }>; silver: Readonly<{ tola: number; grams: number }> }>;
 export declare const FITRA_FOODS: Readonly<Record<'hanafi' | 'jafari' | 'other', Readonly<Record<string, number>>>>;
 export declare const FIDYA_FOODS: Readonly<Record<'hanafi' | 'jafari', Readonly<Record<string, number>>>>;

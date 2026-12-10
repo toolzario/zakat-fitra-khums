@@ -69,9 +69,16 @@ function amount(value, name) {
   return n;
 }
 
-/** a >= b for money computed in floating point: equal within a tiny relative margin counts as reaching it. */
+/**
+ * How far below the nisab still counts as reaching it: 0.0001 of a currency unit.
+ * That absorbs floating-point error (61234.95 + 0.1 = 61235.049999999996) but is
+ * ten times smaller than the smallest real currency unit (0.001, e.g. Kuwaiti fils),
+ * so an amount that is genuinely short, even by 1 paisa or 1 fils, stays below.
+ */
+export const NISAB_TOLERANCE = 0.0001;
+
 function reaches(a, b) {
-  return a >= b - Math.abs(b) * 1e-9;
+  return a >= b - NISAB_TOLERANCE;
 }
 
 /** A price: a positive number, or null when not given. */
